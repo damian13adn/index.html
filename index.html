@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>GetAnywhere iOS</title>
+
+<!-- Meta pentru instalare ca App iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+
+<style>
+html,body{
+    margin:0;padding:0;height:100%;background:#f5f6f8;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial;
+  }
+  .app{
+    display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:white;
+    box-shadow:0 0 30px rgba(0,0,0,0.1);border-radius:0;
+  }
+  header{
+    padding:20px 16px;background:white;
+    display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;
+    position:sticky;top:0;z-index:10;
+  }
+  .logo{
+    width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#0a84ff,#6fc3ff);
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;
+  }
+  h1{font-size:18px;margin:0;font-weight:700}
+  .muted{font-size:13px;color:#707070}
+  main{flex:1;overflow-y:auto;padding:16px;background:#f5f6f8;}
+  .search-box{
+    background:white;padding:16px;border-radius:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:12px;
+  }
+  label{font-size:14px;color:#555;font-weight:500}
+  input,select{
+    font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #ddd;width:100%;
+  }
+  button{
+    font-size:17px;font-weight:600;padding:14px;border:none;border-radius:14px;
+    background:#0a84ff;color:white;cursor:pointer;
+  }
+  .results{margin-top:20px;display:flex;flex-direction:column;gap:14px}
+  .card{
+    background:white;border-radius:16px;padding:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.04);display:flex;gap:12px;align-items:center;
+  }
+  .thumb{
+    width:80px;height:70px;border-radius:10px;background:linear-gradient(135deg,#e8f0ff,#dfefff);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#084b8a;
+  }
+  .price{font-weight:700;color:#0a3b6b;font-size:16px}
+  .score{background:#e6f9f7;padding:5px 8px;border-radius:10px;font-weight:600;color:#067267;font-size:13px}
+  footer{
+    background:white;border-top:1px solid #eee;padding:8px 0;display:flex;justify-content:space-around;
+    position:sticky;bottom:0;z-index:10;
+  }
+  .nav-btn{background:transparent;border:none;font-size:14px;color:#555;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">GA</div>
+    <div>
+      <h1>GetAnywhere</h1>
+      <div class="muted">Zbor + cazare după dată și buget</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-box">
+      <label>Data plecare</label>
+      <input type="date" id="date" />
+
+      <label>Buget total (RON)</label>
+      <input type="number" id="budget" min="100" placeholder="Ex. 1500" />
+
+      <label>Preferințe</label>
+      <select id="pref">
+        <option value="any">Orice</option>
+        <option value="direct">Zbor direct</option>
+        <option value="4star">Hotel peste 4★</option>
+      </select>
+
+      <button id="searchBtn">🔍 Caută cea mai bună ofertă</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="muted" style="text-align:center;margin-top:16px">
+        Completează data și bugetul pentru a vedea oferte.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <button class="nav-btn">🏠 Home</button>
+    <button class="nav-btn">🔍 Căutare</button>
+    <button class="nav-btn">📜 Istoric</button>
+    <button class="nav-btn">✈️ Plan</button>
+  </footer>
+</div>
+
+<script>
+const offers=[
+  {city:"Roma, IT", nights:2, price:1250, flight:"low-cost", hotel:"3★", score:90},
+  {city:"Barcelona, ES", nights:3, price:1580, flight:"direct", hotel:"4★", score:88},
+  {city:"Istanbul, TR", nights:2, price:1099, flight:"low-cost", hotel:"4★", score:92},
+  {city:"Lisabona, PT", nights:4, price:1990, flight:"direct", hotel:"4★ seafront", score:85},
+  {city:"Budapesta, HU", nights:2, price:899, flight:"low-cost", hotel:"3★", score:80}
+];
+
+function render(list){
+  const r=document.getElementById('results');
+  r.innerHTML='';
+  if(list.length===0){
+    r.innerHTML='<div class="muted" style="text-align:center;margin-top:16px">Nicio ofertă în buget.</div>';
+    return;
+  }
+  list.forEach(o=>{
+    const c=document.createElement('div');
+    c.className='card';
+    c.innerHTML=`
+      <div class="thumb">${o.city.split(',')[0]}</div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:600">${o.city}</div>
+          <div class="price">${o.price} RON</div>
+        </div>
+        <div style="font-size:13px;color:#777;margin-top:4px">${o.nights} nopți • ${o.flight} • ${o.hotel}</div>
+        <div style="margin-top:4px" class="score">${o.score}/100</div>
+      </div>
+    `;
+    r.appendChild(c);
+  });
+}
+
+document.getElementById('searchBtn').onclick=()=>{
+  const date=document.getElementById('date').value;
+  const budget=Number(document.getElementById('budget').value||0);
+  const pref=document.getElementById('pref').value;
+  if(!date||budget<=0){alert('Completează data și bugetul!');return;}
+  const filtered=offers.filter(o=>{
+    if(pref==='direct'&&!o.flight.includes('direct'))return false;
+    if(pref==='4star'&&!o.hotel.includes('4★'))return false;
+    return o.price<=budget;
+  }).sort((a,b)=>b.score-a.score);
+  render(filtered);
+};
+</script>
+</body>
+</html>
